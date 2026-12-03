@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from app.services.base import BaseModuleService
 from app.services.cross_module import CrossModule
+from app.services.resampling import resampling_service
 from app.store import store
 
 
@@ -28,6 +29,8 @@ class AssessmentReportService(BaseModuleService):
             item["_link_pollution"] = len(pollution)
             item["_bio_health"] = chain.get("health", "未知")
             item["_avg_shannon"] = chain.get("avg_shannon", 0)
+            # 评价证据按污染复采签条实际回报的现场材料取用。
+            item["_link_resampling"] = resampling_service.materials_for_report(area)["total"]
         return items, total
 
     def _on_status_change(self, entry_id: int, action: str, target: str) -> None:

@@ -1,6 +1,15 @@
 import { request } from './client'
 import { moduleMeta } from '@/data/modules'
-import type { ActionResult, EntryRow, OverviewResult, PageResult } from '@/data/types'
+import type {
+  ActionResult,
+  ClaimableSource,
+  EntryRow,
+  OverviewResult,
+  PageResult,
+  ReassignRequest,
+  ReportMaterial,
+  ResamplingSlip,
+} from '@/data/types'
 
 export { moduleMeta }
 
@@ -110,3 +119,92 @@ export async function loadHabitatOverview(): Promise<any> {
   if (!response.ok) throw new Error('栖息地数据读取失败')
   return await response.json()
 }
+
+// ── 污染复采调度 ──────────────────────────────────────────────────────────
+
+async function postAction(path: string, payload: Record<string, unknown>): Promise<ActionResult> {
+  const response = await request(path, { method: 'POST', body: JSON.stringify(payload) })
+  return await response.json()
+}
+
+/** 筛出所选海域仍未经复核、可领取复采签条的来源（已排除/已复核不占点）。 */
+export async function loadClaimableSources(seaArea: string): Promise<{
+  sea_area: string
+  total: number
+  items: ClaimableSource[]
+}> {
+  const query = new URLSearchParams(seaArea ? { sea_area: seaArea } : {})
+  const response = await request(`/api/resampling/claimable?${query}`)
+  if (!response.ok) throw new Error('可复采来源读取失败')
+  return await response.json()
+}
+
+export async function listResamplingSlips(): Promise<{ items: ResamplingSlip[]; total: number }> {
+  const response = await request('/api/resampling/slips')
+  if (!response.ok) throw new Error('复采签条读取失败')
+  return await response.json()
+}
+
+export async function listReassignRequests(): Promise<{ items: ReassignRequest[]; total: number }> {
+  const response = await request('/api/resampling/requests')
+  if (!response.ok) throw new Error('改派申请读取失败')
+  return await response.json()
+}
+
+export async function claimResamplingSlip(payload: {
+  pollution_id: number
+  point: string
+  time_window: string
+  team: string
+  operator: string
+}): Promise<ActionResult> {
+  return postAction('/api/resampling/slips/claim', payload)
+}
+
+export async function confirmSlipField(slipId: number, operator: string): Promise<ActionResult> {
+  return postAction(`/api/resampling/slips/${slipId}/confirm-field`, { operator })
+}
+
+export async function createReassignRequest(payload: {
+  slip_id: number
+  target_pollution_id: number
+  team: string
+  operator: string
+  reason: string
+}): Promise<ActionResult> {
+  return postAction('/api/resampling/requests', payload)
+}
+
+export async function confirmReassignDispatch(requestId: number, operator: string): Promise<ActionResult> {
+  return postAction(`/api/resampling/requests/${requestId}/dispatch`, { operator })
+}
+
+export async function decideReassignRequest(
+  requestId: number,
+  approve: boolean,
+  operator: string,
+  note = '',
+): Promise<ActionResult> {
+  return postAction(`/api/resampling/requests/${requestId}/decision`, { approve, operator, note })
+}
+
+export async function reportSlipMaterials(
+  slipId: number,
+  payload: { operator: string; material: string; sample_code: string; observed: string },
+): Promise<ActionResult> {
+  return postAction(`/api/resampling/slips/${slipId}/materials`, payload)
+}
+
+/** 评价报告按污染复采签条取实际回报的现场材料。 */
+export async function loadReportMaterials(seaArea: string): Promise<{
+  sea_area: string
+  total: number
+  materials: ReportMaterial[]
+}> {
+  const query = new URLSearchParams({ sea_area: seaArea })
+  const response = await request(`/api/resampling/report-materials?${query}`)
+  if (!response.ok) throw new Error('复采采样材料读取失败')
+  return await response.json()
+}
+
+export type { EntryRow }

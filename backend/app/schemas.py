@@ -29,3 +29,36 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+
+
+class ClaimSlipPayload(BaseModel):
+    pollution_id: int
+    point: str
+    time_window: str
+    team: str
+    operator: str
+
+
+class ReassignPayload(BaseModel):
+    slip_id: int
+    target_pollution_id: int
+    team: str
+    operator: str
+    reason: str = ""
+
+
+class DispatchConfirmPayload(BaseModel):
+    operator: str
+
+
+class ReassignDecisionPayload(BaseModel):
+    approve: bool
+    operator: str
+    note: str = ""
+
+
+class MaterialPayload(BaseModel):
+    operator: str
+    material: str
+    sample_code: str
+    observed: str = ""

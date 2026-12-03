@@ -26,8 +26,7 @@
       </div>
     </div>
     <!-- 赤潮预警面板 -->
-    <div v-if="meta.key === 'red_tide_alert'" class="redtide-panel">
-      <h3 class="dash-title">赤潮预警实时状态</h3>
+    <div v-if="meta.key === 'red_tide_alert'" class="redtide-panel">      <h3 class="dash-title">赤潮预警实时状态</h3>
       <div class="redtide-header-bar">
         <div class="risk-badge" :class="redTideRisk">
           <span>总体风险: <strong>{{ redTideRisk === 'high' ? '高' : redTideRisk === 'medium' ? '中' : '低' }}</strong></span>
@@ -46,6 +45,10 @@
         </article>
       </div>
     </div>
+    <!-- 污染复采调度面板：筛选可复采来源、签条与同点同窗改派 -->
+    <ResamplingPanel v-if="meta.key === 'pollution_source'" />
+    <!-- 评价报告取证面板：按复采签条取实际回报的现场材料 -->
+    <ReportMaterialPanel v-if="meta.key === 'assessment_report'" default-sea-area="潮沟监测段" />
     <!-- 站点地图面板 -->
     <div v-if="meta.key === 'station_register'" class="station-map-panel">
       <h3 class="dash-title">监测站点分布地图</h3>
@@ -149,6 +152,8 @@
 
 <script setup lang="ts">
 import { useWorkbench } from '@/composables/useWorkbench'
+import ResamplingPanel from '@/components/ResamplingPanel.vue'
+import ReportMaterialPanel from '@/components/ReportMaterialPanel.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 
@@ -174,6 +179,7 @@ const {
   openCreate,
   submitCreate,
   runAction,
+  reload,
 } = useWorkbench(props.moduleKey)
 </script>
 

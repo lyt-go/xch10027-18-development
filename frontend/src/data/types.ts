@@ -152,3 +152,103 @@ export type DependencyMap = {
     role: string
   }>
 }
+
+/** 通用资源行：各业务模块字段不同，统一以宽松字典承载。 */
+export type EntryRow = Record<string, any>
+
+export type ActionResult = {
+  ok: boolean
+  message: string
+  entry?: EntryRow | null
+}
+
+export type PageResult = {
+  items: EntryRow[]
+  total: number
+  page: number
+  size: number
+}
+
+export type OverviewResult = {
+  cards: { label: string; value: number }[]
+  modules: { name: string; created: number; pending: number; abnormal: number }[]
+}
+
+export type ModuleMeta = {
+  key: string
+  name: string
+  entity: string
+  desc: string
+  fields: string[]
+  statuses: string[]
+  actions: string[]
+  hold: {
+    action: string
+    match_field: string
+    source: string
+    source_status: string
+    message: string
+  } | null
+  actionTargets: Record<string, string>
+  metrics: string[]
+}
+
+/** 可复采来源（污染复采签条领取入口）。 */
+export type ClaimableSource = {
+  pollution_id: number
+  sea_area: string
+  pollution_type: string
+  suspected_source: string
+  review_state: string
+  active_slip_count: number
+  claimable: boolean
+}
+
+/** 污染复采签条。 */
+export type ResamplingSlip = EntryRow & {
+  id: number
+  source_label: string
+  sea_area: string
+  point: string
+  time_window: string
+  team: string
+  operator: string
+  status: string
+  field_confirmed: boolean
+  actual_source: string
+  review_evidence: string
+  materials: Array<Record<string, any>>
+  handover: Record<string, any> | null
+  history: Array<Record<string, any>>
+}
+
+/** 同点同窗改派申请。 */
+export type ReassignRequest = EntryRow & {
+  id: number
+  slip_id: number
+  point: string
+  time_window: string
+  origin_source: string
+  target_source: string
+  team: string
+  operator: string
+  reason: string
+  status: string
+  rival_confirmed: boolean
+}
+
+/** 评价报告取用的现场采样材料。 */
+export type ReportMaterial = {
+  slip_id: number
+  point: string
+  time_window: string
+  executed_source: string
+  origin_source: string
+  reassigned: boolean
+  sample_code: string
+  material: string
+  observed: string
+  operator: string
+  reported_at: string
+  review_evidence: string
+}

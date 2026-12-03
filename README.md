@@ -69,6 +69,32 @@ npm run dev
 | 评价报告 | `assessment_report` | 报告档案 | 报告标题、监测周期、评价海域 |
 | 协作单位 | `cooperation_unit` | 协作档案 | 单位名称、协作内容、协作周期 |
 
+### 污染复采调度（污染源排查页内）
+
+排查员在污染源排查页通过「污染复采调度」面板，从剩余线索中定位下个复采点：
+
+- `GET /api/resampling/claimable?sea_area=` 只返回所选海域**仍未经复核**的来源；
+  已排除的邻段油迹（污染程度=已排除）和已复核来源不能领取、不占用复采点。
+- `POST /api/resampling/slips/claim` 领取污染复采签条；同一复采点同一时段只允许
+  一张有效签条，冲突直接拒绝（不同时段可正常领取）。
+- `POST /api/resampling/slips/{id}/confirm-field` 原班发出出现场确认；若同点同窗的
+  改派申请未定稿，签条进入「调度冻结」，两个派遣请求并存待裁决。
+- `POST /api/resampling/requests` 另一班按调度流程提交同点同窗改派（须写明交汇关系
+  原因），`/requests/{id}/dispatch` 记录另一班出动确认，`/requests/{id}/decision`
+  由调度接纳或驳回：
+  - 出现场前接纳：原签条置「已撤回」并保留撤回记录与接手人，新签条落到接手来源，
+    同点同窗始终只有一张有效签条；
+  - 驳回：原签条解除冻结，继续按原来源复查，驳回后允许再次申请改派；
+  - 已出现场并回报样品的签条不再接纳改派，样品留在实际执行来源下。
+- `POST /api/resampling/slips/{id}/materials` 回报现场采样材料，材料归到签条的
+  实际执行来源，评价证据写明本次实际按哪个来源复查（含改派撤回轨迹）。
+- `GET /api/resampling/report-materials?sea_area=` 评价报告按污染复采签条取实际回报
+  的现场材料；评价报告页内置「污染复采现场材料」面板直接取证。
+
+签条与改派申请分别落在 `resampling_slip`、`reassign_request` 两个数据表，
+领域规则集中在 `backend/app/services/resampling.py`，路由在
+`backend/app/routers/resampling.py`。
+
 ## 约定
 
 - 全部模块共享`frontend/src/views/WorkbenchView.vue|tsx`和一套资源路由。

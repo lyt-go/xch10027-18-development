@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from app.services.base import BaseModuleService
 from app.services.cross_module import CrossModule
+from app.services.resampling import SLIP_ACTIVE
 from app.store import store
 
 
@@ -28,6 +29,15 @@ class PollutionSourceService(BaseModuleService):
             item["_link_nutrient"] = len(nutrient)
             item["_link_assessment"] = len(assessment)
             item["_pollution_level"] = "严重" if item.get("status") == "已确认" else "排查中"
+            # 同海域有效复采签条数：帮助排查员判断哪些未复核来源已被占点。
+            item["_link_resampling"] = len([
+                s for s in store.rows("resampling_slip")
+                if s.get("status") in SLIP_ACTIVE and area in str(s.get("sea_area", ""))
+            ])
+            item["_resampling_claimable"] = (
+                item.get("status") not in ("已确认", "已复核")
+                and item.get("污染程度") != "已排除"
+            )
         return items, total
 
     def cross_module_snapshot(self) -> dict:
